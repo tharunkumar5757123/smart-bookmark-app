@@ -1,93 +1,153 @@
-﻿# Smart Bookmark App
+# Smart Bookmark App
 
-A private, real-time bookmark manager built with Next.js App Router, Supabase (Auth + Postgres + Realtime), and Tailwind CSS.
+A full-stack bookmark manager built with Next.js and Supabase.  
+Users can sign in with Google, add bookmarks, view them in real-time, and manage their own private data securely.
 
-## Features
+## 🚀 Live Demo
 
-- Google OAuth only (no email/password auth)
-- Signed-in users can add bookmarks (`title`, `url`)
-- Bookmarks are private per user (RLS enforced)
-- Real-time bookmark updates across tabs
-- Users can delete only their own bookmarks
-- Ready to deploy on Vercel
+https://smart-bookmark-app-neon-two.vercel.app
 
-## Tech Stack
+---
 
-- Next.js 14 (App Router)
-- Supabase Auth + Database + Realtime
+## 🛠 Tech Stack
+
+- Next.js (App Router)
+- Supabase (Authentication, Database, Realtime)
+- PostgreSQL
+- Google OAuth 2.0
 - Tailwind CSS
+- Vercel (Deployment)
 
-## Local Setup
+---
 
-1. Install dependencies:
+## ✨ Features
 
-```bash
-npm install
+- 🔐 Google Authentication (OAuth only)
+- ➕ Add bookmarks (Title + URL)
+- 🔒 Private user-specific bookmarks (Row Level Security enabled)
+- ⚡ Real-time updates across multiple tabs
+- 🗑 Delete own bookmarks
+- 🌍 Deployed on Vercel
+
+---
+
+## 🔐 Authentication
+
+Users authenticate using Google OAuth via Supabase.
+
+- No email/password login
+- Secure session management
+- Production redirect handling configured properly
+
+---
+
+## 🗄 Database Design
+
+Bookmarks table includes:
+
+- `id`
+- `title`
+- `url`
+- `user_id` (linked to `auth.users`)
+- `created_at`
+
+Row Level Security (RLS) policies ensure:
+- Users can only access their own bookmarks.
+- Insert/Delete restricted to authenticated user.
+
+---
+
+## ⚙️ Environment Variables
+
+Create a `.env.local` file in the root directory:
+
 ```
-
-2. Copy env file:
-
-```bash
-cp .env.example .env.local
-```
-
-3. Fill values in `.env.local`:
-
-```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-4. In Supabase SQL editor, run `supabase/schema.sql`.
+In Vercel, add the same variables in:
 
-5. Configure Google OAuth in Supabase:
-- Supabase Dashboard -> Authentication -> Providers -> Google -> Enable
-- Add your Google OAuth client ID/secret
-- Set authorized redirect URL in Google Cloud to:
-  - `https://<SUPABASE_PROJECT_REF>.supabase.co/auth/v1/callback`
+Project → Settings → Environment Variables
 
-6. Configure Supabase Auth URL settings:
-- Site URL:
-  - `http://localhost:3000` (local)
-  - `https://your-vercel-domain.vercel.app` (production)
-- Additional Redirect URLs:
-  - `http://localhost:3000/auth/callback`
-  - `https://your-vercel-domain.vercel.app/auth/callback`
+---
 
-7. Run dev server:
+## 🧪 How to Run Locally
 
-```bash
+1. Clone the repository
+
+```
+git clone https://github.com/your-username/smart-bookmark-app.git
+cd smart-bookmark-app
+```
+
+2. Install dependencies
+
+```
+npm install
+```
+
+3. Add environment variables (`.env.local`)
+
+4. Run development server
+
+```
 npm run dev
 ```
 
-## Deploy to Vercel
+5. Open:
 
-1. Push repository to GitHub.
-2. Import repo in Vercel.
-3. Add env vars in Vercel project settings:
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-4. Deploy.
-5. Update Supabase Auth `Site URL` and redirect URLs to the final Vercel domain.
+```
+http://localhost:3000
+```
 
-## Project Structure
+---
 
-- `app/page.tsx` -> Auth gate + home page
-- `components/bookmark-manager.tsx` -> Add/list/delete bookmarks + realtime sync
-- `app/auth/callback/route.ts` -> OAuth code exchange
-- `middleware.ts` -> Session refresh for SSR
-- `supabase/schema.sql` -> DB schema + RLS + realtime table publication
+## 🚀 Deployment
 
-## Problems Faced and Fixes
+Deployed using Vercel.
 
-1. **Google OAuth with App Router sessions**
-- Problem: Session cookie was not always available in server components.
-- Fix: Added `@supabase/ssr` server client and `middleware.ts` to refresh/auth-sync cookies.
+Production URL:
+https://smart-bookmark-app-neon-two.vercel.app
 
-2. **Private bookmarks per user**
-- Problem: Client-side filtering alone is insecure.
-- Fix: Enforced RLS policies so every query is scoped by `auth.uid()` in Postgres.
+Google OAuth redirect URIs configured for both:
+- Local development
+- Production deployment
 
-3. **Reliable real-time updates**
-- Problem: Local state can drift when inserts/deletes happen in another tab.
-- Fix: Added `postgres_changes` subscription and re-fetch on each event for consistency.
+---
+
+## ⚠️ Challenges Faced
+
+### 1. OAuth Redirect Issue
+After deployment, Google login was redirecting to localhost.
+Solution:
+- Updated Supabase Site URL to production domain.
+- Added correct redirect URIs in Google Cloud Console.
+
+### 2. Supabase Configuration Errors
+Encountered "Failed to fetch (api.supabase.com)" while saving auth settings.
+Solution:
+- Switched to Incognito mode.
+- Disabled browser extensions blocking requests.
+
+### 3. Production Environment Variables
+Google login failed initially in production.
+Solution:
+- Added environment variables in Vercel dashboard.
+- Redeployed application.
+
+---
+
+## 📌 What I Learned
+
+- Implementing secure OAuth authentication
+- Configuring Supabase RLS policies
+- Handling production vs local redirect URLs
+- Real-time database subscriptions
+- Deploying Next.js applications to Vercel
+
+---
+
+## 📄 License
+
+This project is built for assessment purposes.
